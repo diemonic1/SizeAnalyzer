@@ -73,7 +73,7 @@ app/src/main/java/com/lokal/size/
     Components.kt         TopBar, Tile, TileRow, ColorMark, SelectCircle, Notice, ErrorBox, ConfirmDialog,
                           DialogButtons, AddButton, Badge, кнопки, поле ввода, toast (по образцам видеоплеера)
     Theme.kt, Lucide.kt   палитра и шрифты Lokal, иконки lucide (из видеоплеера + добавленные вручную)
-app/src/main/res/         иконка (векторная диаграмма), темы, шрифты DM Sans / DM Mono, file_paths.xml
+app/src/main/res/         иконка (PNG-диаграмма из icon.png: drawable-*dpi/ic_launcher_foreground.png на белом фоне), темы, шрифты DM Sans / DM Mono, file_paths.xml
 app/src/test/             LogicTest: форматы из ТЗ, JSON категорий, корзина, распределение = занятое место
 docs/CHECKLIST.md         что проверить на телефоне
 ```
