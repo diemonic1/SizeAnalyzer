@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files opened in other apps ("open with the default app") are shared through FileProvider. -->
+<paths>
+    <root-path name="root" path="." />
+    <external-path name="external" path="." />
+</paths>

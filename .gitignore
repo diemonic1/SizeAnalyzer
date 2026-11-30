@@ -1,0 +1,39 @@
+# Machine-specific paths to Unity toolchain
+local.env
+local.properties
+
+# All in-project caches: Gradle user home, Android user home, temp, downloaded tools
+.cache/
+.tools/
+
+# Gradle / Kotlin build output and project state
+.gradle/
+.kotlin/
+build/
+*/build/
+
+# APK / bundles / signing
+*.apk
+*.aab
+*.ap_
+*.keystore
+*.jks
+
+# IDE
+.idea/
+*.iml
+.vscode/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Windows shortcuts (machine-specific absolute paths)
+*.lnk
