@@ -29,9 +29,9 @@
         android:name=".SizeApp"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
-        android:label="Size Analyzer"
+        android:label="Discat"
         android:requestLegacyExternalStorage="true"
-        android:theme="@style/Theme.SizeAnalyzer">
+        android:theme="@style/Theme.Discat">
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"

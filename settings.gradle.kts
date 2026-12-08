@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SizeAnalyzer"
+rootProject.name = "Discat"
 include(":app")

@@ -22,13 +22,13 @@ val buildNumber: Int = run {
 }
 
 android {
-    namespace = "com.lokal.size"
+    namespace = "com.lokal.discat"
     // Must match what is installed in Unity's SDK, nothing gets downloaded
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.lokal.size"
+        applicationId = "com.lokal.discat"
         minSdk = 26
         targetSdk = 36
         versionCode = buildNumber.coerceAtLeast(1)
@@ -54,12 +54,12 @@ android {
     }
 }
 
-// app/build/outputs/apk/<build type>/SizeAnalyzer_v1.0.<build>.apk
+// app/build/outputs/apk/<build type>/Discat_v1.0.<build>.apk
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
             (output as? com.android.build.api.variant.impl.VariantOutputImpl)?.outputFileName
-                ?.set("SizeAnalyzer_v${android.defaultConfig.versionName}.apk")
+                ?.set("Discat_v${android.defaultConfig.versionName}.apk")
         }
     }
 }

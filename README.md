@@ -1,4 +1,4 @@
-# Size Analyzer для Android
+# Discat для Android
 
 Анализ и очистка памяти телефона без рута (Kotlin + Jetpack Compose).
 
@@ -14,7 +14,7 @@
 
 ```
 gradlew.bat testDebugUnitTest
-gradlew.bat assembleDebug          # app\build\outputs\apk\debug\SizeAnalyzer_v1.0.<build>.apk
+gradlew.bat assembleDebug          # app\build\outputs\apk\debug\Discat_v1.0.<build>.apk
 gradlew.bat installDebug
 ```
 
