@@ -42,6 +42,7 @@ object Ru {
         "No installer files" to "Установочных файлов нет",
         "{files}: APK, XAPK and the like" to "{files}: APK, XAPK и подобные",
         "Biggest files" to "Самые большие файлы",
+        "Recently added" to "Недавно добавленные",
         "No files" to "Файлов нет",
         "Rarely used apps" to "Редко используемые приложения",
         "None: every app was opened in the last {days}" to "Таких приложений нет: все запускались за последние {days}",

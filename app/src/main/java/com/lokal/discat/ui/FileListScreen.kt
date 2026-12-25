@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -51,22 +53,31 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * A file list (task, part 5): a category's files or all files ([key] null), big first. Tap — open in the default
+ * A file list (task, part 5): a category's files or all files ([key] null), big first; [recent] — all files,
+ * the newest on the phone first, with their dates. Tap — open in the default
  * app; long press — selection mode with circles and checks; "Выбрать все" / "Отменить все" top left; Back clears
  * the selection; the bin top right deletes the selected files for good after a confirmation.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun FileListScreen(key: CategoryKey?, hideExcluded: Boolean) {
+fun FileListScreen(key: CategoryKey?, hideExcluded: Boolean, recent: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val analysis = Store.analysis
     val all: List<FileEntry> = when {
         analysis == null -> emptyList()
+        recent -> analysis.newest
         key == null -> analysis.biggest
         else -> analysis.files(key)
     }
     val files = if (hideExcluded) Store.visible(all) else all
+    val listState = rememberLazyListState()
+    // The list keeps its place by the first row's key, which would hide the files just added above it: at the top it
+    // stays at the top.
+    DisposableEffect(files) {
+        if (recent && listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) listState.requestScrollToItem(0)
+        onDispose {}
+    }
     var selecting by remember { mutableStateOf(false) }
     // Paths of the selected files (a state map: Compose sees every change).
     val selected = remember { mutableStateMapOf<String, Boolean>() }
@@ -115,7 +126,7 @@ fun FileListScreen(key: CategoryKey?, hideExcluded: Boolean) {
             }
         } else {
             TopBar(
-                categoryTitle(key),
+                if (recent) t("Recently added") else categoryTitle(key),
                 subtitle = analysis?.let { "${filesText(files.size)} · ${SizeFormat.size(files.sumOf { it.size })}" },
             ) {
                 when {
@@ -129,13 +140,14 @@ fun FileListScreen(key: CategoryKey?, hideExcluded: Boolean) {
             files.isEmpty() ->
                 if (key == CategoryKey.Std(Builtin.TRASH)) Notice(Lucide.Trash2, t("The trash is empty"), t("Files deleted in the gallery and other apps show up here."))
                 else Notice(Lucide.File, t("No files"))
-            else -> PullToRefresh { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 8.dp) + WindowNavPadding()) {
+            else -> PullToRefresh { LazyColumn(Modifier.fillMaxSize(), listState, contentPadding = PaddingValues(bottom = 8.dp) + WindowNavPadding()) {
                 items(files, key = { it.path }) { f ->
                     FileRow(
                         f,
                         selecting = selecting,
                         checked = selected.containsKey(f.path),
                         installed = installed[f.path] == true,
+                        date = if (recent) f.added else null,
                         modifier = Modifier.combinedClickable(
                             onClick = {
                                 if (selecting) {
@@ -217,7 +229,7 @@ fun FileTypeIcon(f: FileEntry) {
 }
 
 @Composable
-fun FileRow(f: FileEntry, selecting: Boolean, checked: Boolean, installed: Boolean, modifier: Modifier, showFolder: Boolean = true) {
+fun FileRow(f: FileEntry, selecting: Boolean, checked: Boolean, installed: Boolean, modifier: Modifier, showFolder: Boolean = true, date: Long? = null) {
     Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         if (selecting) {
             SelectCircle(checked)
@@ -228,6 +240,7 @@ fun FileRow(f: FileEntry, selecting: Boolean, checked: Boolean, installed: Boole
         Column(Modifier.weight(1f)) {
             Text(f.name, style = Lk.sansStyle(15.sp, FontWeight.Medium, Lk.white), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (showFolder) Text(f.shownFolder.removePrefix("/storage/emulated/0").ifEmpty { "/" }, style = Lk.monoStyle(12.sp, Lk.muted), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (date != null) Text(SizeFormat.fileDate(date), style = Lk.monoStyle(12.sp, Lk.subtle), maxLines = 1)
             if (installed) Row(Modifier.padding(top = 3.dp)) { Badge(t("Already installed"), Lk.green) }
         }
         Spacer(Modifier.width(10.dp))

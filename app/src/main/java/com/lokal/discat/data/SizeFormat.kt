@@ -63,4 +63,16 @@ object SizeFormat {
         val time = String.format(Locale.US, "%02d:%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))
         return if (english) "${MONTHS_EN[month]} $day, $time" else "$day ${MONTHS_RU[month]}, $time"
     }
+
+    /** A file's date: [dateTime] in the year of [now], "15 декабря 2024" ("December 15, 2024") in any other. */
+    fun fileDate(millis: Long, now: Long = System.currentTimeMillis(), zone: java.util.TimeZone = java.util.TimeZone.getDefault()): String {
+        val c = java.util.Calendar.getInstance(zone).apply { timeInMillis = now }
+        val thisYear = c.get(java.util.Calendar.YEAR)
+        c.timeInMillis = millis
+        val year = c.get(java.util.Calendar.YEAR)
+        if (year == thisYear) return dateTime(millis, zone)
+        val day = c.get(java.util.Calendar.DAY_OF_MONTH)
+        val month = c.get(java.util.Calendar.MONTH)
+        return if (english) "${MONTHS_EN[month]} $day, $year" else "$day ${MONTHS_RU[month]} $year"
+    }
 }

@@ -79,6 +79,23 @@ class LogicTest {
         assertEquals(5000L - 700 - 1000, dist.first { it.kind == DistKind.SYSTEM }.bytes)
     }
 
+    @Test fun newestByTheTimeTheFileAppeared() {
+        val files = listOf(
+            FileEntry("/s/changed.jpg", 1, modified = 500), // unknown to the media library: the time of the change
+            FileEntry("/s/copied.jpg", 1, modified = 10, added = 900), // an old photo copied today
+            FileEntry("/s/old.jpg", 1, modified = 800, added = 100),
+            FileEntry("/s/.trashed-1-gone.jpg", 1, modified = 1000),
+        )
+        assertEquals(listOf("copied.jpg", "changed.jpg", "old.jpg"), Analyzer.analyze(files, emptyList(), "/s/Download").newest.map { it.name })
+    }
+
+    @Test fun fileDateShowsTheYearOnlyWhenItIsNotThisOne() {
+        val utc = java.util.TimeZone.getTimeZone("UTC")
+        fun at(year: Int) = java.util.Calendar.getInstance(utc).apply { clear(); set(year, java.util.Calendar.DECEMBER, 15, 15, 34) }.timeInMillis
+        assertEquals("15 декабря, 15:34", SizeFormat.fileDate(at(2026), at(2026), utc))
+        assertEquals("15 декабря 2024", SizeFormat.fileDate(at(2024), at(2026), utc))
+    }
+
     @Test fun leastUsedPutsNoDataFirstBigOnesOnTop() {
         val apps = listOf(
             AppInfo("a", "A", size = 10, cache = 0, lastUsed = 5_000),

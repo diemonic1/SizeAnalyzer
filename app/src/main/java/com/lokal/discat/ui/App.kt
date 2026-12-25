@@ -45,6 +45,7 @@ private fun Pages(saved: SaveableStateHolder) {
             when (route) {
                 Route.Home -> HomeScreen()
                 is Route.Files -> FileListScreen(route.key, route.hideExcluded)
+                Route.Recent -> FileListScreen(null, hideExcluded = true, recent = true)
                 is Route.Folder -> FolderScreen(route.path, route.title)
                 is Route.Apps -> AppsScreen(route.sort)
                 is Route.AppDetail -> AppDetailScreen(route.pkg)

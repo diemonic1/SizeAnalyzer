@@ -12,12 +12,14 @@ data class DistRow(val label: String, val bytes: Long, val kind: DistKind)
 /** The row of files that are in no category. */
 const val OTHER_FILES = "Other files"
 
-/** The files sorted out by category (pure logic, tested on the JVM). Every list is sorted by size, big first. */
+/** The files sorted out by category (pure logic, tested on the JVM). Every list but [newest] is sorted by size, big first. */
 class Analysis(
     /** Every category's own files: one file can be in several categories. */
     val byCategory: Map<CategoryKey, List<FileEntry>>,
     /** All files by size, big first. */
     val biggest: List<FileEntry>,
+    /** All files by the time they appeared on the phone, new first; without the trash. */
+    val newest: List<FileEntry>,
     /** "Реальное распределение" of the files: every file counted once, in the priority order (no apps, no system). */
     val fileRows: List<DistRow>,
 ) {
@@ -25,7 +27,7 @@ class Analysis(
     fun bytes(key: CategoryKey): Long = files(key).sumOf { it.size }
 
     companion object {
-        val EMPTY = Analysis(emptyMap(), emptyList(), emptyList())
+        val EMPTY = Analysis(emptyMap(), emptyList(), emptyList(), emptyList())
     }
 }
 
@@ -90,6 +92,7 @@ object Analyzer {
         return Analysis(
             byCategory = lists.mapValues { (_, v) -> v.sortedWith(bySize) },
             biggest = files.sortedWith(bySize),
+            newest = files.filterNot { it.trashed }.sortedWith(compareByDescending<FileEntry> { it.added }.thenBy { it.name }),
             fileRows = ROWS.mapIndexed { i, r -> r.copy(bytes = sums[i]) },
         )
     }

@@ -12,6 +12,8 @@ sealed class Route {
      * [hideExcluded]: opened from a main page tile, not from "Категории" — the excluded folders' files are left out.
      */
     data class Files(val key: CategoryKey?, val hideExcluded: Boolean = true) : Route()
+    /** All files by the time they appeared on the phone, new first ("Недавно добавленные"). */
+    data object Recent : Route()
     /** A folder's subfolders and files sorted together by size ([title]: an own category's name for its folder). */
     data class Folder(val path: String, val title: String? = null) : Route()
     /** The apps page with its starting sort (task, part 3). */

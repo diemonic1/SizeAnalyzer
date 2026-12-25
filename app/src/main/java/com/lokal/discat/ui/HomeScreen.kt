@@ -104,7 +104,7 @@ fun daysText(n: Long): String = t("{n} day|{n} days", "n" to n)
 
 private class CatItem(val key: CategoryKey, val title: String, val color: Color, val bytes: Long?)
 
-/** The main page: eight tiles (task, part 1). */
+/** The main page: the tiles (task, part 1). */
 @Composable
 fun HomeScreen() {
     Column(Modifier.fillMaxSize()) {
@@ -123,6 +123,7 @@ fun HomeScreen() {
                 CategoriesTile()
                 InstallersTile()
                 BiggestTile()
+                RecentTile()
                 DuplicatesTile()
                 RareAppsTile()
                 CacheAppsTile()
@@ -307,6 +308,17 @@ private fun BiggestTile() {
         val biggest = Store.visible(a.biggest)
         if (biggest.isEmpty()) Muted(t("No files"))
         biggest.take(5).forEach { f -> TileRow(f.name, SizeFormat.size(f.size), icon = { FileTypeIcon(f) }) }
+    }
+}
+
+@Composable
+private fun RecentTile() {
+    Tile(t("Recently added"), Lucide.FilePlus, { Nav.push(Route.Recent) }) {
+        val a = Store.analysis
+        if (a == null) { Loading(); return@Tile }
+        val newest = Store.visible(a.newest)
+        if (newest.isEmpty()) Muted(t("No files"))
+        newest.take(5).forEach { f -> TileRow(f.name, SizeFormat.fileDate(f.added), icon = { FileTypeIcon(f) }) }
     }
 }
 

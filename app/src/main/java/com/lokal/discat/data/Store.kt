@@ -97,7 +97,7 @@ object Store {
             scanning = true
             scannedCount = 0
             try {
-                val found = withContext(Dispatchers.IO) { Scanner.scan { n -> scope.launch { scannedCount = n } } }
+                val found = withContext(Dispatchers.IO) { Scanner.scan(Scanner.addedDates(context)) { n -> scope.launch { scannedCount = n } } }
                 lastScan = System.currentTimeMillis()
                 applyFiles(found)
                 findDuplicates(found)

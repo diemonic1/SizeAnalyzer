@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Environment
 import android.os.StatFs
 import android.os.storage.StorageManager
+import android.provider.MediaStore
 import java.io.File
 import java.nio.file.Files
 
@@ -32,10 +33,29 @@ object Scanner {
     }
 
     /**
-     * Every file of the shared storage. Android/data and Android/obb are closed to other apps since Android 11: their
-     * size is part of the apps' size. Symbolic links are not followed. [onProgress] gets the number found so far.
+     * When every file appeared on the phone (path → ms), from the system's media library: it notes the time it first
+     * sees a file, while a copied file may keep the old time of its last change. Empty when the library can't be read.
      */
-    fun scan(onProgress: (Int) -> Unit = {}): List<FileEntry> {
+    @Suppress("DEPRECATION") // DATA: the only way to match the library's rows with the scanned paths.
+    fun addedDates(context: Context): Map<String, Long> = runCatching {
+        val out = HashMap<String, Long>(20_000)
+        val columns = arrayOf(MediaStore.MediaColumns.DATA, MediaStore.MediaColumns.DATE_ADDED)
+        context.contentResolver.query(MediaStore.Files.getContentUri("external"), columns, null, null, null)?.use { c ->
+            while (c.moveToNext()) {
+                val path = c.getString(0) ?: continue
+                val seconds = c.getLong(1)
+                if (seconds > 0) out[path] = seconds * 1000
+            }
+        }
+        out
+    }.getOrDefault(emptyMap())
+
+    /**
+     * Every file of the shared storage. Android/data and Android/obb are closed to other apps since Android 11: their
+     * size is part of the apps' size. Symbolic links are not followed. [added]: [addedDates].
+     * [onProgress] gets the number found so far.
+     */
+    fun scan(added: Map<String, Long> = emptyMap(), onProgress: (Int) -> Unit = {}): List<FileEntry> {
         val out = ArrayList<FileEntry>(20_000)
         val base = root
         val skip = setOf(File(base, "Android/data").path, File(base, "Android/obb").path)
@@ -50,7 +70,8 @@ object Scanner {
                     if (runCatching { Files.isSymbolicLink(f.toPath()) }.getOrDefault(false)) continue
                     stack.addLast(f)
                 } else {
-                    out += FileEntry(f.path, f.length(), f.lastModified())
+                    val modified = f.lastModified()
+                    out += FileEntry(f.path, f.length(), modified, added[f.path] ?: modified)
                     if (out.size % 500 == 0) onProgress(out.size)
                 }
             }

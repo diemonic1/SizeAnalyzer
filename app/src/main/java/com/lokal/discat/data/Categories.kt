@@ -66,9 +66,10 @@ data class CustomCategory(val id: String, val name: String, val extensions: List
 /**
  * A file found on the phone. [trashed]: in a trash — the system's (MediaStore names them ".trashed-<time>-<name>")
  * or Samsung's (My Files and Gallery move them to Android/.Trash/<app>/…/<time>/<original path>, the original folder
- * with a ".!%#@$" folder added; Samsung S24, 2026-11-29).
+ * with a ".!%#@$" folder added; Samsung S24, 2026-11-29). [added]: when the file appeared on the phone (ms), the time of
+ * its last change when the system does not know.
  */
-data class FileEntry(val path: String, val size: Long, val modified: Long) {
+data class FileEntry(val path: String, val size: Long, val modified: Long, val added: Long = modified) {
     val fileName: String = path.substringAfterLast('/')
     private val inSamsungTrash: Boolean = path.contains(SAMSUNG_TRASH) && fileName !in SAMSUNG_TRASH_SERVICE
     val trashed: Boolean = fileName.startsWith(TRASH_PREFIX) || inSamsungTrash
