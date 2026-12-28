@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.activity.compose.BackHandler
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -69,11 +70,14 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 /** App icons drawn once into bitmaps (the list scrolls without reloading them). */
-private object AppIcons {
+object AppIcons {
     private val cache = ConcurrentHashMap<String, ImageBitmap>()
 
+    /** Where an icon comes from; the demo build (src/demo) draws its own. */
+    var source: (Context, String) -> Drawable = { context, pkg -> context.packageManager.getApplicationIcon(pkg) }
+
     fun load(context: Context, pkg: String, px: Int): ImageBitmap? = cache[pkg] ?: runCatching {
-        val d = context.packageManager.getApplicationIcon(pkg)
+        val d = source(context, pkg)
         val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         d.setBounds(0, 0, px, px)

@@ -59,6 +59,8 @@ object Thumbs {
     /** Files that have no preview (a song without a cover, a broken file): not tried again. */
     private val none = Collections.synchronizedSet(HashSet<String>())
     private val gate = Semaphore(2)
+    /** Where a preview comes from; the demo build (src/demo) draws its own. */
+    var source: (Context, FileEntry, Kind) -> Bitmap? = ::make
 
     fun kind(f: FileEntry): Kind? = when {
         f.ext == "pdf" -> Kind.PDF
@@ -83,7 +85,7 @@ object Thumbs {
         val kind = kind(f) ?: return null
         if (k in none) return null
         return gate.withPermit {
-            cache.get(k) ?: withContext(Dispatchers.IO) { runCatching { make(context, f, kind) }.getOrNull() }
+            cache.get(k) ?: withContext(Dispatchers.IO) { runCatching { source(context, f, kind) }.getOrNull() }
                 ?.asImageBitmap()?.also { cache.put(k, it) }
                 ?: run { none += k; null }
         }

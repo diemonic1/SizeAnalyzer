@@ -49,6 +49,9 @@ object Store {
     var dupProgress by mutableStateOf<DupProgress?>(null)
         private set
 
+    /** Invented data is on the screens (the demo build, src/demo): the phone is never read. */
+    private var invented = false
+
     private var lastScan = 0L
     private var scanJob: Job? = null
     private var appsJob: Job? = null
@@ -60,14 +63,25 @@ object Store {
 
     /** The app is on the screen with both permissions: whatever is old is read again. */
     fun onResume() {
-        if (!Perms.allGranted) return
+        if (invented || !Perms.allGranted) return
         refreshStorage()
         // The system updates an app's cache size a little later than its page shows "0": read the apps again twice.
         refreshApps(retry = apps != null)
         if (files == null || System.currentTimeMillis() - lastScan > RESCAN_AFTER_MS) rescan()
     }
 
+    /** Shows ready data instead of the phone's own: the README screenshots (src/demo). */
+    fun showInvented(storage: StorageNumbers, files: List<FileEntry>, apps: List<AppInfo>, duplicates: DupReport) {
+        invented = true
+        this.storage = storage
+        this.files = files
+        this.apps = apps
+        this.duplicates = duplicates
+        analysis = Analyzer.analyze(files, Prefs.customs, Scanner.downloadsDir)
+    }
+
     fun refreshAll() {
+        if (invented) return
         refreshStorage()
         refreshApps(retry = false)
         rescan()

@@ -7,17 +7,18 @@
 
 ## Состояние
 Первая версия написана по ТЗ (2026-11-29), собирается, JVM-тесты проходят. **На телефоне ещё не проверялась.**
-Git-репозиторий пользователь создаст сам.
 
 ## Главные правила
 - Видеоплеер только читать: ничего там не менять и не собирать. Копировать оттуда код можно.
 - Новую функцию без просьбы не добавлять; неясно — спросить.
 - Чистую логику держать вне Android-классов (`data/SizeFormat.kt`, `Categories.kt`, `Analysis.kt`): она тестируется на JVM.
-- Ничего не устанавливать и не писать вне папки проекта: JDK, SDK и Gradle — из Unity только на чтение, кеши — в `.cache/`.
+- Инструменты и кеши — в стандартных местах (ниже), ничего из Unity не брать.
+- Не коммитить `local.properties`, `keystore.properties`, ключи, `*.apk`, `build/`.
 
 ## Сборка (как в видеоплеере)
-`gradlew.bat` в корне берёт из `local.env` (`UNITY_ANDROID_PLAYER`, шаблон — `local.env.example`) JDK 17, Android SDK
-и Gradle 8.13 из Unity 6000.0.70f1; все кеши и временные файлы — в `.cache/`.
+Обычный Gradle-проект: `gradlew.bat` в корне (Gradle Wrapper 8.13). Всё лежит в стандартных местах, общих для всех проектов:
+Gradle, JDK 17 (`gradle/gradle-daemon-jvm.properties`) и библиотеки — в `~/.gradle`, скачиваются сами; Android SDK — в
+`%LOCALAPPDATA%\Android\Sdk`, путь к нему — в `local.properties` (пишет Android Studio) или `ANDROID_HOME`.
 
 ```
 gradlew.bat testDebugUnitTest      # тесты на JVM
@@ -26,8 +27,22 @@ gradlew.bat installDebug           # на подключённый телефо�
 ```
 
 - Каждый `assemble*`/`install*` увеличивает номер в `build-number.json`; версия — `1.0.<build>`.
-- AGP 8.10.1, Kotlin 2.1.21, Compose BOM 2025.05.01, compileSdk 36 / build-tools 36.0.0 (только то, что есть в SDK Unity).
-- adb: `S:\Programs\Unity\6000.0.70f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe`.
+- AGP 8.10.1, Kotlin 2.1.21, Compose BOM 2025.05.01, compileSdk 36 / build-tools 36.0.0; общие с другими проектами библиотеки держать одной версии.
+- `*.apk` не коммитить: готовые сборки раздаются через GitHub Releases.
+- **Ключ подписи** — в `keystore.properties` (не в git, шаблон `keystore.properties.example`); у пользователя это
+  `S:\Programs\MyPrograms\AndroidKeystore\SizeAnalyzerAndroid.keystore`. Без файла берётся обычный отладочный ключ, и такой APK не встанет
+  поверх приложения пользователя. Ключ не коммитить и не терять.
+- adb: `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`.
+
+## Скриншоты для README
+`tools\screenshots\make-screenshots.bat` обновляет `screenshots/SK1–SK6.png`. **Нужен телефон, подключённый по adb** (USB или Wi-Fi), и Python.
+- Снимает сборка `demo` (`app/src/demo`, пакет `com.lokal.discat.demo`): выдуманные файлы и приложения, без разрешений и значка в
+  лаунчере. Установленный Discat и его данные не затрагиваются; после съёмки демо-версия удаляется, следов на телефоне не остаётся
+  (требование пользователя). Скрипт ставит и удаляет только этот пакет и только в основном профиле.
+- `DemoActivity` сама проходит по экранам и снимает своё окно (`PixelCopy`): уведомления и строка состояния телефона в кадр не попадают.
+- Данные — `DemoData.kt`, рисованные превью и иконки — `DemoArt.kt`. В приложении для этого есть `Store.showInvented`,
+  `Perms.assumeGranted`, `Thumbs.source`, `AppIcons.source`. Сборка `demo` номер в `build-number.json` не увеличивает.
+- Изменился вид экранов — переснять и посмотреть картинки глазами.
 
 ## Карта файлов
 ```
@@ -96,6 +111,8 @@ app/src/main/java/com/lokal/discat/
     Theme.kt, Lucide.kt   палитра и шрифты Lokal, иконки lucide (из видеоплеера + добавленные вручную)
 app/src/main/res/         иконка (PNG-диаграмма из icon.png: drawable-*dpi/ic_launcher_foreground.png на сером фоне #B4B8BE), темы, шрифты DM Sans / DM Mono, file_paths.xml
 app/src/test/             LogicTest: форматы из ТЗ, JSON категорий, корзина, распределение = занятое место
+app/src/demo/             сборка для скриншотов: DemoActivity, DemoData, DemoArt
+tools/screenshots/        make-screenshots.bat, shoot.py — скриншоты для README с телефона по adb
 docs/CHECKLIST.md         что проверить на телефоне
 ```
 

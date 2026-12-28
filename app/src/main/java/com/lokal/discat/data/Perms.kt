@@ -28,6 +28,12 @@ object Perms {
 
     val allGranted: Boolean get() = files && usage
 
+    /** The demo build (src/demo) shows invented data and needs no permissions. */
+    fun assumeGranted() {
+        files = true
+        usage = true
+    }
+
     fun refresh(context: Context) {
         files = filesGranted(context)
         usage = usageGranted(context)

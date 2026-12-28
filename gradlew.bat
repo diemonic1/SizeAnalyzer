@@ -1,52 +1,94 @@
-@rem Gradle launcher that uses the JDK, Android SDK and Gradle shipped with Unity.
-@rem Everything the build writes (Gradle cache, Android user home, temp files) stays inside .cache\ of this project.
-@echo off
-setlocal
+@rem
+@rem Copyright 2015 the original author or authors.
+@rem
+@rem Licensed under the Apache License, Version 2.0 (the "License");
+@rem you may not use this file except in compliance with the License.
+@rem You may obtain a copy of the License at
+@rem
+@rem      https://www.apache.org/licenses/LICENSE-2.0
+@rem
+@rem Unless required by applicable law or agreed to in writing, software
+@rem distributed under the License is distributed on an "AS IS" BASIS,
+@rem WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+@rem See the License for the specific language governing permissions and
+@rem limitations under the License.
+@rem
+@rem SPDX-License-Identifier: Apache-2.0
+@rem
 
-set "PROJECT_DIR=%~dp0"
-if "%PROJECT_DIR:~-1%"=="\" set "PROJECT_DIR=%PROJECT_DIR:~0,-1%"
+@if "%DEBUG%"=="" @echo off
+@rem ##########################################################################
+@rem
+@rem  Gradle startup script for Windows
+@rem
+@rem ##########################################################################
 
-rem --- Read UNITY_ANDROID_PLAYER from local.env (machine-specific, not committed) ---
-if not exist "%PROJECT_DIR%\local.env" (
-    echo ERROR: %PROJECT_DIR%\local.env not found.
-    echo Copy local.env.example to local.env and set UNITY_ANDROID_PLAYER to
-    echo ^<Unity Editor^>\Editor\Data\PlaybackEngines\AndroidPlayer
-    exit /b 1
-)
-for /f "usebackq eol=# tokens=1,* delims==" %%a in ("%PROJECT_DIR%\local.env") do set "%%a=%%b"
+@rem Set local scope for the variables with windows NT shell
+if "%OS%"=="Windows_NT" setlocal
 
-if not defined UNITY_ANDROID_PLAYER (
-    echo ERROR: UNITY_ANDROID_PLAYER is not set in local.env
-    exit /b 1
-)
-if not exist "%UNITY_ANDROID_PLAYER%\OpenJDK\bin\java.exe" (
-    echo ERROR: JDK not found at "%UNITY_ANDROID_PLAYER%\OpenJDK"
-    exit /b 1
-)
+set DIRNAME=%~dp0
+if "%DIRNAME%"=="" set DIRNAME=.
+@rem This is normally unused
+set APP_BASE_NAME=%~n0
+set APP_HOME=%DIRNAME%
 
-set "JAVA_HOME=%UNITY_ANDROID_PLAYER%\OpenJDK"
-set "ANDROID_HOME=%UNITY_ANDROID_PLAYER%\SDK"
-set "ANDROID_SDK_ROOT=%ANDROID_HOME%"
-set "ANDROID_NDK_HOME=%UNITY_ANDROID_PLAYER%\NDK"
-set "GRADLE_LIB=%UNITY_ANDROID_PLAYER%\Tools\gradle\lib"
+@rem Resolve any "." and ".." in APP_HOME to make it shorter.
+for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi
 
-set "GRADLE_MAIN_JAR="
-for %%f in ("%GRADLE_LIB%\gradle-gradle-cli-main-*.jar") do set "GRADLE_MAIN_JAR=%%f"
-if not defined GRADLE_MAIN_JAR (
-    echo ERROR: Gradle not found in "%GRADLE_LIB%"
-    exit /b 1
-)
+@rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
+set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m"
 
-rem --- Keep every cache/state directory inside the project ---
-set "CACHE_DIR=%PROJECT_DIR%\.cache"
-set "GRADLE_USER_HOME=%CACHE_DIR%\gradle"
-set "ANDROID_USER_HOME=%CACHE_DIR%\android"
-set "TEMP=%CACHE_DIR%\tmp"
-set "TMP=%TEMP%"
-for %%d in ("%GRADLE_USER_HOME%" "%ANDROID_USER_HOME%" "%TEMP%" "%CACHE_DIR%\home") do if not exist "%%~d" mkdir "%%~d"
+@rem Find java.exe
+if defined JAVA_HOME goto findJavaFromJavaHome
 
-set "JVM_DIRS=-Djava.io.tmpdir=%TEMP% -Duser.home=%CACHE_DIR%\home"
-set "GRADLE_OPTS=%JVM_DIRS% %GRADLE_OPTS%"
+set JAVA_EXE=java.exe
+%JAVA_EXE% -version >NUL 2>&1
+if %ERRORLEVEL% equ 0 goto execute
 
-"%JAVA_HOME%\bin\java.exe" %GRADLE_OPTS% -Dorg.gradle.appname=gradlew -classpath "%GRADLE_MAIN_JAR%" org.gradle.launcher.GradleMain "-Dorg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8 %JVM_DIRS%" %*
-exit /b %ERRORLEVEL%
+echo. 1>&2
+echo ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH. 1>&2
+echo. 1>&2
+echo Please set the JAVA_HOME variable in your environment to match the 1>&2
+echo location of your Java installation. 1>&2
+
+goto fail
+
+:findJavaFromJavaHome
+set JAVA_HOME=%JAVA_HOME:"=%
+set JAVA_EXE=%JAVA_HOME%/bin/java.exe
+
+if exist "%JAVA_EXE%" goto execute
+
+echo. 1>&2
+echo ERROR: JAVA_HOME is set to an invalid directory: %JAVA_HOME% 1>&2
+echo. 1>&2
+echo Please set the JAVA_HOME variable in your environment to match the 1>&2
+echo location of your Java installation. 1>&2
+
+goto fail
+
+:execute
+@rem Setup the command line
+
+set CLASSPATH=%APP_HOME%\gradle\wrapper\gradle-wrapper.jar
+
+
+@rem Execute Gradle
+"%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" org.gradle.wrapper.GradleWrapperMain %*
+
+:end
+@rem End local scope for the variables with windows NT shell
+if %ERRORLEVEL% equ 0 goto mainEnd
+
+:fail
+rem Set variable GRADLE_EXIT_CONSOLE if you need the _script_ return code instead of
+rem the _cmd.exe /c_ return code!
+set EXIT_CODE=%ERRORLEVEL%
+if %EXIT_CODE% equ 0 set EXIT_CODE=1
+if not ""=="%GRADLE_EXIT_CONSOLE%" exit %EXIT_CODE%
+exit /b %EXIT_CODE%
+
+:mainEnd
+if "%OS%"=="Windows_NT" endlocal
+
+:omega

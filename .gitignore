@@ -1,8 +1,8 @@
-# Machine-specific paths to Unity toolchain
-local.env
+# Machine-specific: path to the Android SDK, path to the signing key
 local.properties
+keystore.properties
 
-# All in-project caches: Gradle user home, Android user home, temp, downloaded tools
+# Local files of checks and tools
 .cache/
 .tools/
 

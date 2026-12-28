@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,7 +14,7 @@ val buildNumber: Int = run {
         ?.groupValues?.get(1)?.toInt() ?: 0
     val building = gradle.startParameter.taskNames.any { t ->
         val name = t.substringAfterLast(':')
-        name.startsWith("assemble") || name.startsWith("install")
+        (name.startsWith("assemble") || name.startsWith("install")) && !name.endsWith("Demo")
     }
     if (!building) return@run current
     (current + 1).also {
@@ -21,9 +23,12 @@ val buildNumber: Int = run {
     }
 }
 
+// Signing key of this computer: keystore.properties (not in git, see keystore.properties.example). Without it — the standard debug key.
+val keystore = rootProject.file("keystore.properties").takeIf { it.exists() }
+    ?.let { f -> Properties().apply { f.inputStream().use(::load) } }
+
 android {
     namespace = "com.lokal.discat"
-    // Must match what is installed in Unity's SDK, nothing gets downloaded
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
@@ -33,6 +38,24 @@ android {
         targetSdk = 36
         versionCode = buildNumber.coerceAtLeast(1)
         versionName = "1.0.$buildNumber"
+    }
+
+    signingConfigs {
+        if (keystore != null) getByName("debug") {
+            storeFile = file(keystore.getProperty("storeFile"))
+            storePassword = keystore.getProperty("storePassword")
+            keyAlias = keystore.getProperty("keyAlias")
+            keyPassword = keystore.getProperty("keyPassword")
+        }
+    }
+
+    buildTypes {
+        // The README screenshots (tools/screenshots): invented data (src/demo), its own package, so it is installed
+        // beside the real app and never touches it. Its build does not raise the build number.
+        create("demo") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".demo"
+        }
     }
 
     buildFeatures {
