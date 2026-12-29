@@ -2,7 +2,7 @@
 rem Updates SK1.png - SK6.png in the "screenshots" folder.
 rem Requires: an Android 8+ PHONE CONNECTED OVER ADB (USB or Wi-Fi, "adb devices" must list it) and Python 3.9+.
 rem
-rem A separate demo app (com.lokal.discat.demo) with invented data is built, installed next to the real one, photographed and
+rem A separate demo app (com.diemonic.discat.demo) with invented data is built, installed next to the real one, photographed and
 rem uninstalled. The installed Discat, its data and the phone's settings are not touched; nothing stays on the phone.
 rem
 rem Usage: make-screenshots.bat [--serial <device>] [--out <folder>]

@@ -28,12 +28,13 @@ val keystore = rootProject.file("keystore.properties").takeIf { it.exists() }
     ?.let { f -> Properties().apply { f.inputStream().use(::load) } }
 
 android {
+    // The package of the code only; the app's own name in Android is applicationId.
     namespace = "com.lokal.discat"
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.lokal.discat"
+        applicationId = "com.diemonic.discat"
         minSdk = 26
         targetSdk = 36
         versionCode = buildNumber.coerceAtLeast(1)
