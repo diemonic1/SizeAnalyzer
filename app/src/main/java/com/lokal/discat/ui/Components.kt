@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.lokal.discat.SizeApp
+import com.lokal.discat.DiscatApp
 import com.lokal.discat.i18n.t
 
 // Basic pieces copied from Video Player ui/Components.kt and ui/VideoDialogs.kt.
@@ -283,4 +283,4 @@ fun LkTextField(value: String, onChange: (String) -> Unit, modifier: Modifier = 
     )
 }
 
-fun toast(text: String) = Toast.makeText(SizeApp.instance, text, Toast.LENGTH_SHORT).show()
+fun toast(text: String) = Toast.makeText(DiscatApp.instance, text, Toast.LENGTH_SHORT).show()

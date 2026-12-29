@@ -20,7 +20,7 @@ A storage analyzer and cleaner for Android. Shows what takes up the space on you
 
 ## Getting Started
 
-1. Download the APK from [Releases](https://github.com/diemonic1/SizeAnalyzer/releases) or build it from source. Android 8.0 or newer is required.
+1. Download the APK from [Releases](https://github.com/diemonic1/Discat/releases) or build it from source. Android 8.0 or newer is required.
 2. Allow access to all files and to usage data when the app asks: it needs them to measure files and apps.
 
 ## Building

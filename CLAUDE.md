@@ -31,7 +31,7 @@ gradlew.bat installDebug           # на подключённый телефо�
 - AGP 8.10.1, Kotlin 2.1.21, Compose BOM 2025.05.01, compileSdk 36 / build-tools 36.0.0; общие с другими проектами библиотеки держать одной версии.
 - `*.apk` не коммитить: готовые сборки раздаются через GitHub Releases.
 - **Ключ подписи** — в `keystore.properties` (не в git, шаблон `keystore.properties.example`); у пользователя это
-  `S:\Programs\MyPrograms\AndroidKeystore\SizeAnalyzerAndroid.keystore`. Без файла берётся обычный отладочный ключ, и такой APK не встанет
+  `S:\Programs\MyPrograms\AndroidKeystore\Discat.keystore`. Без файла берётся обычный отладочный ключ, и такой APK не встанет
   поверх приложения пользователя. Ключ не коммитить и не терять.
 - adb: `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`.
 
@@ -48,7 +48,7 @@ gradlew.bat installDebug           # на подключённый телефо�
 ## Карта файлов
 ```
 app/src/main/java/com/lokal/discat/
-  SizeApp.kt              Application: instance, Prefs.init
+  DiscatApp.kt            Application: instance, Prefs.init
   i18n/I18n.kt, Ru.kt     тексты ru/en как в видеоплеере: t("English phrase"), русский — в Ru.kt, {имя}, множественное
                           через | (3 формы); язык при первом запуске — системный; I18nTest ловит фразы без перевода
   data/

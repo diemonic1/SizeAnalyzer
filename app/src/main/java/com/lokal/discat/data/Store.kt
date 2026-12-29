@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.lokal.discat.SizeApp
+import com.lokal.discat.DiscatApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,7 +25,7 @@ import java.io.File
  */
 object Store {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val context: Context get() = SizeApp.instance
+    private val context: Context get() = DiscatApp.instance
 
     var storage by mutableStateOf<StorageNumbers?>(null)
         private set

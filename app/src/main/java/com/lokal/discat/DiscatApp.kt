@@ -4,9 +4,9 @@ import android.app.Application
 import com.lokal.discat.data.History
 import com.lokal.discat.data.Prefs
 
-class SizeApp : Application() {
+class DiscatApp : Application() {
     companion object {
-        lateinit var instance: SizeApp
+        lateinit var instance: DiscatApp
             private set
     }
 
